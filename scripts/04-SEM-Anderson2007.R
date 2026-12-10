@@ -65,56 +65,27 @@ psych::pairs.panels(Anderson2007std |> select(RES_LHU, FIRE_FRQ,PRECIP,NMS,
 # analyse the model (response ~ predictors) with first with a multiple regression approach 
 # so not assuming any causal relations between predictors
 # multiple regression approach 
-multreg<-lm(LF_N~BIOMASS + RES_LHU + FIRE_FRQ + NMS, data=Anderson2007std)
-summary(multreg)
+
 
 # define the structural equation model to be fitted
-leaf_n.model <- 'LF_N ~  BIOMASS + RES_LHU + FIRE_FRQ + NMS
-                    BIOMASS ~ FIRE_FRQ + RES_LHU
-                    NMS ~  FIRE_FRQ'
+
 # fit the model to the data
-leaf_n.fit <- lavaan::sem(leaf_n.model, data=Anderson2007std)
-leaf_n.fit
+
 # show the model results
 # goodness of fit (should be >0.9): CFI and TLI
 # badness of fit: ( should be <0.1): RMSEA, SRMR
-lavaan::summary(leaf_n.fit, standardized = TRUE, fit.measures = TRUE, rsquare = TRUE)
 
 
 # plot the sem model leaf_n.fit:
 
 # Your desired coordinates of the variables (x = column, y = vertical position)
-coords <- rbind(
-  FIRE_FRQ = c(0,  1.0),
-  RES_LHU  = c(0,  0.0),
-  BIOMASS  = c(1,  1.0),
-  NMS      = c(1,  0.0),
-  LF_N     = c(2,  0.5)
-)
 
 # Get internal node order (S4: use @, not $)
-g <- semPlot::semPlotModel(leaf_n.fit)
-node_order <- as.character(g@Vars$name)
+
 
 # Reorder coords to that exact order; sanity-check all nodes exist
-missing <- setdiff(node_order, rownames(coords))
-if (length(missing)) stop("Missing coordinates for: ", paste(missing, collapse = ", "))
-coords_ord <- coords[node_order, , drop = FALSE]
 
 # Plot — do NOT use rotation when supplying explicit coordinates
-semPlot::semPaths(leaf_n.fit, 
-                  what="std",                   # use standardized coefficients
-                  layout=coords_ord,            # use the specified layout
-                  edge.label.cex=1.2, 
-                  edge.label.position = 0.66,  # ← move labels 2/3 along each arrow
-                  sizeMan=12,                   # size of the boxes
-                  sizeLat=10,                    # size of the ovals
-                  nCharNodes=0,                 # do not abbreviate variable names
-                  residuals=FALSE,              # do not show residuals
-                  edge.color="black", 
-                  fade=FALSE, 
-                  mar = c(8, 8, 8, 8)            # ← increase bottom, left, top, right margins
-                  )
 
 # Make a lavaan model as hypothesized in the Anderson et al 2007 paper and fit the model 
 
