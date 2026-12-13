@@ -27,6 +27,24 @@ pointdata
 psych::pairs.panels(pointdata ,
                     stars = T, ellipses = F)
 
+# make long format
+names(pointdata)
+pointdata_long<-pivot_longer(data=pointdata,
+                             cols = elevation:FireFreq, # all except woody
+                             names_to ="pred_var",
+                             values_to = "pred_val")
+pointdata_long
+
+# panel plot
+ggplot(data=pointdata_long, mapping=aes(x=pred_val,y=woody_tba,group=pred_var)) +
+  geom_point() +
+  geom_smooth() +
+  ylim(0,40) +
+  facet_wrap(~pred_var,scales="free") 
+
+ggsave("./figures/woody_tba_vs_predictors.png", width = 297, height = 210, units = "mm",dpi=300)
+
+
 #-------------------DO A PCA---------------------------
 # Perform PCA 
 pca_result <- vegan::pca(pointdata |> dplyr::select(-woody_tba),
@@ -73,8 +91,22 @@ model1 <- '
   elevation      ~~ core_protected_areas
 '
 
+# alternative model with latent variables
+model2 <- '
+  # measurement model: define latent variable
+  soilfertility =~ cec + distance2river + elevation
+  # structural model: regressions using latent variable
+  woody_tba ~ soilfertility  + FireFreq + distance2river
+  FireFreq  ~ rainfall + core_protected_areas + soilfertility
+  rainfall  ~ elevation
+  cec       ~ distance2river + elevation
+  # covariances among exogenous variables
+  elevation      ~~ distance2river
+  elevation      ~~ core_protected_areas
+'
+
 # fit the model
-model1.fit <- lavaan::sem(model1, data = pointdata_std, correlation = TRUE)
+model1.fit <- lavaan::sem(model1, data = pointdata_std, correlation=FALSE)
 
 # results
 lavaan::summary(model1.fit, standardized = TRUE, fit.measures = TRUE, rsquare = TRUE)
