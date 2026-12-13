@@ -71,7 +71,6 @@ model1 <- '
   # covariances among exogenous variables
   elevation      ~~ distance2river
   elevation      ~~ core_protected_areas
-  distance2river ~~ core_protected_areas
 '
 
 # fit the model
