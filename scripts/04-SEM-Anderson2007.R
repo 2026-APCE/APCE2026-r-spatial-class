@@ -97,16 +97,17 @@ if (length(missing)) stop("Missing coordinates for: ", paste(missing, collapse =
 coords_ord <- coords[node_order, , drop = FALSE]
 
 # Plot — do NOT use rotation when supplying explicit coordinates
-semPlot::semPaths(leaf_n.fit, 
-                  what="std",                   # use standardized coefficients
-                  layout=coords_ord,            # use the specified layout
-                  edge.label.cex=1.2, 
-                  edge.label.position = 0.66,  # ← move labels 2/3 along each arrow
-                  sizeMan=12,                   # size of the boxes
-                  sizeLat=10,                    # size of the ovals
-                  nCharNodes=0,                 # do not abbreviate variable names
-                  residuals=FALSE,              # do not show residuals
-                  edge.color="black", 
-                  fade=FALSE, 
-                  mar = c(8, 8, 8, 8)            # ← increase bottom, left, top, right margins
-                  )
+
+semPlot::semPaths(leaf_n.fit,
+                  what = "std",
+                  layout = coords_ord,
+                  edge.label.cex = 1.2,
+                  edge.label.position = 0.66,
+                  sizeMan = 12,
+                  sizeLat = 10,
+                  nCharNodes = 0,
+                  residuals = FALSE,
+                  posCol = "darkgreen",   # positive coefficients
+                  negCol = "red",     # negative coefficients
+                  fade = FALSE,
+                  mar = c(8, 8, 8, 8))
